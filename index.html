@@ -19,7 +19,7 @@ button,.go{display:inline-block;background:var(--btn);color:var(--btnink);border
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
 <style>.hero{background:var(--hot);color:var(--hotink);padding-bottom:0}.hero .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 32px;align-items:center}.hero p{font-size:20px}.hero svg{display:block;width:100%;max-height:420px}.hero .go{margin:14px 0 28px}</style>
-<header class="hero band"><div class="in"><div><h1>Бобер 3D-друк</h1><p>3D-друк на замовлення. Зламалась деталь або потрібна річ, якої немає в магазині? Надрукуємо й надішлемо поштою по Україні.</p><a class="go" href="#order">Замовити друк</a></div>
+<header class="hero band"><div class="in"><div><h1>Бобер <span style="white-space:nowrap">3D-друк</span></h1><p>3D-друк на замовлення. Зламалась деталь або потрібна річ, якої немає в магазині? Надрукуємо й надішлемо поштою по Україні.</p><a class="go" href="#order">Замовити друк</a></div>
 <svg viewBox="0 0 520 400" role="img" aria-label="Бобер тримає надруковану шестерню біля 3D-принтера">
 <path d="M0 372h520v28H0z" fill="#8a4a20"/><path d="M0 372h520v8H0z" fill="#b56a34"/>
 <g><path d="M290 122h210v250H290z" fill="#4a3f55"/><path d="M308 142h174v178H308z" fill="#7d6f8c"/><path d="M308 142h174L308 290z" fill="#fff" opacity=".12"/><path d="M308 178h174v10H308z" fill="#e5dfea"/><path d="M372 164h44v36h-44z" fill="#fff"/><path d="M404 164h12v36h-12z" fill="#cfc4d8"/><path d="M384 200h20l-7 13h-6z" fill="#ffd34d"/><path d="M320 308h150v12H320z" fill="#e5dfea"/>
@@ -58,8 +58,10 @@ button,.go{display:inline-block;background:var(--btn);color:var(--btnink);border
 <section class="soft band"><div class="in"><h2>Який пластик обрати</h2><div class="g" id="mats"></div></div></section>
 <style>.faq details{border-bottom:2px solid var(--line);padding:6px 0}.faq summary{font-size:19px}footer{background:var(--hot);color:var(--hotink)}</style>
 <section class="band faq"><div class="in"><h2>Часті запитання</h2>
-<details open><summary>Скільки коштує 3D-друк?</summary><p>Ціна залежить від ваги, часу друку й пластику. Мінімальне замовлення <span id="min"></span> грн. Сайт показує орієнтовну суму, точну називаємо після перевірки моделі.</p></details>
-<details><summary>У мене немає 3D-моделі. Що робити?</summary><p>Надішли фото деталі з лінійкою поруч і напиши розміри. Скажемо, чи можемо її змоделювати і скільки це коштуватиме.</p></details>
+<details open><summary>Скільки коштує 3D-друк?</summary><p>Ціна залежить від ваги й пластику. Мінімальне замовлення <span id="min"></span> грн. Сайт показує орієнтовну суму, точну називаємо після перевірки моделі.</p></details>
+<details><summary>У мене немає 3D-моделі. Що робити?</summary><p>Надішли фото деталі з лінійкою поруч і напиши розміри. Просту деталь змоделюємо від <span id="model"></span> грн, точну суму назвемо одразу.</p></details>
+<details><summary>Якого розміру може бути деталь?</summary><p>До 25 × 25 × 25 см за один раз. Більшу річ можна надрукувати частинами і склеїти.</p></details>
+<details><summary>Скільки чекати?</summary><p>Термін залежить від розміру деталі й пластику. Якщо потрібного кольору немає в наявності, замовимо його. Точний термін назвемо разом із ціною.</p></details>
 <details><summary>Як оплатити?</summary><p>Післяплатою на пошті, коли отримуєш посилку, або передоплатою після погодження ціни. Комісію за післяплату бере пошта.</p></details>
 <details><summary>Що ви не друкуєте?</summary><p>Зброю та її частини, а також моделі, які автор заборонив друкувати на продаж.</p></details></div></section>
 <footer class="band"><div class="in"><h2>Бобер 3D-друк</h2><p>3D-друк на замовлення з доставкою по Україні.</p><a class="go" href="#order">Замовити друк</a></div></footer>
@@ -67,13 +69,13 @@ button,.go{display:inline-block;background:var(--btn);color:var(--btnink);border
 // Адреса скрипта Google, який пересилає замовлення в Telegram
 const API='https://script.google.com/macros/s/AKfycbyQt8SybJGRzCRzpiOZEIsk1xNcE7utHYUVglW9BMKQpB67nIS7PvPRWFCBIln2OYtWdQ/exec';
 // ЦІНИ, грн
-const perHour=8, minimum=60, gramsPerHour=15;
+const minimum=150, modelling=200, gramsPerHour=25;
 // назва, ціна за грам, густина, опис
-const mats=[['PLA',3,1.24,"Для декору, корпусів і підставок. М'якшає приблизно від 55–60 °C, тому не для гарячої машини."],['PETG',3.5,1.27,'Міцніший, краще терпить тепло та вологу. Для кріплень і побутових деталей.'],['TPU',5,1.21,'Гнучкий, як гума. Для чохлів, ніжок і прокладок.']];
-const cols=[['Чорний','#29252d'],['Білий','#fafafa'],['Червоний','#e0203c'],['Жовтий','#ffd21f'],['Фіолетовий','#8b3dff']];
+const mats=[['PLA',4,1.24,"Для декору, корпусів і підставок. М'якшає приблизно від 55–60 °C, тому не для гарячої машини."],['PETG',5,1.27,'Міцніший, краще терпить тепло та вологу. Для кріплень і побутових деталей.'],['TPU',8,1.21,'Гнучкий, як гума. Для чохлів, ніжок і прокладок.']];
+const cols=[['Чорний','#29252d'],['Білий','#fafafa'],['Червоний','#e0203c'],['Жовтий','#ffd21f'],['Синій','#1f5fe0'],['Зелений','#1f9d4d'],['Інший, напишу в описі','conic-gradient(#e0203c,#ffd21f,#1f9d4d,#1f5fe0,#8b3dff,#e0203c)']];
 const $=i=>document.getElementById(i),num=i=>Math.max(0,parseFloat($(i).value)||0),ua=n=>String(Math.round(n*10)/10).replace('.',',');
 let vol=0,now={};
-$('min').textContent=minimum;
+$('min').textContent=minimum;$('model').textContent=modelling;
 $('mat').innerHTML=mats.map(([n],i)=>`<option value="${i}">${n}</option>`).join('');
 $('mats').innerHTML=mats.map(([n,p,,d])=>`<div><h3>${n}, ${ua(p)} грн за грам</h3><p>${d}</p></div>`).join('');
 $('cols').innerHTML=cols.map(([n,c],i)=>`<label><input type="radio" name="color" id="color${i}" value="${i}" ${i?'':'checked'}><i style="background:${c}"></i>${n}</label>`).join('');
@@ -81,7 +83,7 @@ const phoneOk=()=>/^(\+?38)?0\d{9}$/.test($('tel').value.replace(/[\s()-]/g,''))
 const draw=()=>{
 const m=mats[$('mat').value],inf=+$('inf').value,q=Math.min(100,Math.max(1,parseInt($('qty').value)||1)),c=cols[document.querySelector('[name=color]:checked').value];
 if(vol)$('g').value=Math.max(1,Math.round(vol*m[2]*(.25+.75*inf)*10)/10);
-const g=num('g'),h=g/gramsPerHour,t=Math.round(Math.max(minimum,q*(g*m[1]+h*perHour)));
+const g=num('g'),h=g/gramsPerHour,t=Math.round(Math.max(minimum,q*g*m[1]));
 $('sum').textContent=(g?'≈ ':'від ')+t+' грн';
 $('how').textContent=g?`${ua(g*q)} г пластику, приблизно ${ua(h*q)} год друку. Без доставки й моделювання.`:'Точну суму назвемо, коли побачимо деталь.';
 now={mat:m[0]+', '+c[0].toLowerCase(),g:g?ua(g):'',h:g?ua(h):'',q,inf:Math.round(inf*100),sum:(g?'≈ ':'від ')+t,size:num('x')&&num('y')&&num('z')?['x','y','z'].map(i=>ua(num(i))).join('×')+' мм':''}};
